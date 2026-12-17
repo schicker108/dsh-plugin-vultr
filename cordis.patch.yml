@@ -1,0 +1,5 @@
+# Sidebar footer box for the Vultr credit balance: order 15 places it directly
+# below the Cline Credits box (order 10) and above the ClineBot quota box (20).
+- insert:
+    - id: vultr-credits
+      name: '@local/vultr-credits'

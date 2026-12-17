@@ -1,0 +1,26 @@
+{
+  "name": "@local/vultr-credits",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Vultr for DSH: shows the exact remaining credit and Serverless Inference usage in the sidebar footer, and seeds the Vultr model provider so setup is one pasted API key.",
+  "type": "module",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./route.js": "./route.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": ["index.js", "client.js", "route.js", "cordis.patch.yml", "locale/*.json", "tests/route.test.js", "icon.svg"],
+  "scripts": {
+    "test": "node --test tests/*.test.js"
+  },
+  "dsh": {
+    "bundle": { "patch": "./cordis.patch.yml" },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": ["@deepseek-ai/dsh-client-ui-slots"]
+    }
+  }
+}

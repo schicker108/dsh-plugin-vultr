@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Vultr for DSH",
+    "description": "Shows the exact remaining Vultr credit and this month's Serverless Inference usage in the sidebar footer, and seeds the Vultr model provider so setup is one pasted API key."
+  }
+}
