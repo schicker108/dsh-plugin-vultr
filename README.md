@@ -12,22 +12,89 @@ features:
    Credit** — the end figure, not the calculation — plus this month's Serverless
    usage (`27.4M in · 165.7K out · $1.45`) underneath.
 
+![Vultr Credits box in the sidebar footer](docs/sidebar-credits-box.png)
+
 ## Quick start (other users)
 
 1. Install this bundle (see **Install** below).
-2. Open **Settings → Models**, find the **Vultr Cloud Inference** card, and
-   paste your **Serverless Inference API key** — the key from
-   *Serverless → Manage (dsh-inference) → API Key* (starts with `WRA6…`).
-   The card is seeded on activation; the models are already listed.
-3. Optional — to light up the credit box: add an **account-scoped** API key as
-   `VULTR_ACCOUNT_API_KEY` (see **The two keys** below). Without it the box says
-   *"API key rejected"* while the models keep working.
+2. **Get the Serverless key** (Vultr dashboard, see the full walk-through
+   below): *Serverless → your subscription → API Key* → **Copy API Key**.
+3. In DSH: **Settings → Models → Vultr Cloud Inference** → paste the key.
+4. Optional — light up the credit box with an account key (walk-through below),
+   stored as `VULTR_ACCOUNT_API_KEY`. Without it the box says *"API key
+   rejected"* while the models keep working.
 
 Chat models: pick any `vultr/…` model in the composer. Done.
 
+## Works in the web GUI and the desktop app
+
+Yes — on this machine both surfaces run the **same profile** the bundle is
+installed in:
+
+| Surface | Runs | Profile |
+|---|---|---|
+| Web GUI | `dsh bin.js --profile dshdesktop` (verified: the process behind the GUI's port) | `dshdesktop` |
+| Desktop app | `DSHDesktop/src/main.js:35` → spawns `dsh --profile dshdesktop` | `dshdesktop` |
+
+One install covers both: a bundle installed into `dshdesktop` is loaded by the
+Electron app **and** the web server alike (the `web` profile on this machine is
+an empty spare). Nothing in the bundle is web-only — the host half is plain
+Node (`node:fs`/`fetch`), the client half registers a standard slot that both
+front-ends render. Client changes need a hard refresh (Ctrl+Shift+R) in
+whichever surface you are looking at.
+
+## Where to get the keys in the Vultr dashboard
+
+Both keys come from **https://my.vultr.com** — log in first.
+
+### 1. Serverless Inference key (required — powers the models)
+
+This is the key the Models card asks for (`VULTR_API_KEY`, starts with `WRA6…`):
+
+1. In the left sidebar open **Serverless → Inference** (or *Cloud Inference*).
+2. Open your subscription — on a fresh account click **Create Subscription**,
+   give it a name (e.g. `dsh-inference`), and wait for status *Active*.
+3. Open the subscription's **Overview** tab.
+4. Under **API Key**, click **Copy API Key**.
+
+> The key is shown only until you leave this page — copy it now. Vultr charges
+> per token; the subscription itself costs nothing until you call the API.
+
+### 2. Account key (optional — powers the credit box)
+
+Needed only for the Remaining-Credit box (`VULTR_ACCOUNT_API_KEY`):
+
+1. Click your **user name** in the top navigation bar → **API**
+   (direct: https://my.vultr.com/settings/#settingsapi).
+2. If not yet enabled: click **Enable API Access** for your organization.
+3. Under **API Keys** click **Create API Key** (per-user *Personal* key — it is
+   account-wide and can read billing).
+4. Name it (e.g. `dsh-credit-box`), leave expiry as *never* unless you prefer
+   otherwise, click **Generate API Key** → **Copy to Clipboard**.
+
+> The console **conceals the key after this step — you cannot view it again**;
+> store it right away.
+
+### Where to paste them
+
+Paste the **Serverless key** into DSH: **Settings → Models → Vultr Cloud
+Inference → API key**.
+
+The **account key** (and optionally the Serverless key as a fallback) goes into
+`~/.dsh/.credentials.yaml`:
+
+```yaml
+refs:
+  VULTR_API_KEY: WRA6…            # Serverless key (models + usage)
+  VULTR_ACCOUNT_API_KEY: GQVU…    # account key (credit balance)
+```
+
+Restart or wait a moment — the box picks the key up automatically.
+
 ## The two keys (measured, not assumed)
 
-The two Vultr key kinds are **not interchangeable**:
+The two Vultr key kinds are **not interchangeable** — walk-throughs for getting
+both are above (§ *Where to get the keys*):
 
 | Key | `api.vultr.com/v2/account` (billing) | `api.vultrinference.com` chat & usage |
 |---|---|---|
@@ -138,12 +205,10 @@ Self-contained, no harness needed:
 npm test          # node --test tests/route.test.js — seed payload facts
 ```
 
-Workspace proof harness (host route, trust gates, usage ceiling, seed behavior,
-every rendered state):
-
-```
-node D:\DeepseekHarness\_build\verify-vultr-credits.mjs   # ALL CHECKS PASSED
-```
+(Workspace development also runs the full proof harness — host route, trust
+gates, usage ceiling, seed behavior, every rendered state —
+`node D:\DeepseekHarness\_build\verify-vultr-credits.mjs`, which ends in
+`ALL CHECKS PASSED`. It is not shipped in the repo.)
 
 Live check against a running host, or directly:
 
@@ -160,8 +225,9 @@ curl -H "Authorization: Bearer $VULTR_ACCOUNT_API_KEY" https://api.vultr.com/v2/
 | `client.js` | sidebar footer box, polling, stylesheet, slot registration (`order: 15`) |
 | `cordis.patch.yml` | loader row (`id: vultr-credits`) |
 | `tests/route.test.js` | in-repo seed-payload proof (`npm test`) |
-| `locale/en.json`, `icon.svg` | plugin detail metadata |
-| `../../_build/verify-vultr-credits.mjs` | full workspace proof harness |
+| `locale/en.json`, `docs/DETAIL.md`, `docs/sidebar-credits-box.png` | plugin detail page: title, detail document, real screenshot |
+| `icon.svg` | plugin icon |
+| `../../_build/verify-vultr-credits.mjs` | full workspace proof harness (not shipped) |
 
 ## License
 

@@ -11,10 +11,16 @@
     "./locale/*.json": "./locale/*.json",
     "./icon": "./icon.svg"
   },
-  "files": ["index.js", "client.js", "route.js", "cordis.patch.yml", "locale/*.json", "tests/route.test.js", "icon.svg"],
+  "files": ["index.js", "client.js", "route.js", "cordis.patch.yml", "locale/*.json", "docs", "tests/route.test.js", "icon.svg"],
   "scripts": {
     "test": "node --test tests/*.test.js"
   },
+  "keywords": ["dsh-plugin", "deepseek-harness", "vultr", "model-provider", "serverless-inference", "billing"],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/schicker108/dsh-plugin-vultr.git"
+  },
+  "license": "MIT",
   "dsh": {
     "bundle": { "patch": "./cordis.patch.yml" },
     "client": {
