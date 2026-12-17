@@ -189,6 +189,13 @@ Add plugin** → paste:
 git+https://github.com/schicker108/dsh-plugin-vultr.git
 ```
 
+**DSH Plugin Marketplace**: this repository is tagged with the GitHub topic
+[`dsh-plugin`](https://github.com/topics/dsh-plugin) — the marketplace's CI
+scans that topic every ~2 hours and merges new repos into its index
+automatically (no application needed), after which the plugin appears as an
+installable card in **Settings** of every DSH with
+*dsh-plugin-marketplace* installed.
+
 **Local development link**: `install_bundle` with the spec
 `link:D:/DeepseekHarness/_plugins/vultr-credits` (this checkout). The profile
 only references the bundle — all editable truth stays in this folder.
