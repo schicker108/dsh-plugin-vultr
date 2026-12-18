@@ -152,6 +152,7 @@ the exact sub-cent figure and the ceiling.
 | balance > 0 (owed) | red amount · "payment due ↗" |
 | no credit / no charges | amber `$0.00` · "no credit balance ↗" |
 | account key missing/rejected | red `—` · "API key rejected ↗" (models still work) |
+| key IP-restricted | red `—` · "key IP-restricted ↗"; tooltip shows Vultr's own `Unauthorized IP address: …` sentence and how to fix it (Vultr console → user menu → API: allow the IP or drop the restriction) |
 | no key at all | amber `—` · "no API key ↗", names the credential |
 | unreachable | muted `—` · "unavailable" |
 

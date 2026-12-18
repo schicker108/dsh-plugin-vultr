@@ -107,7 +107,8 @@ div:has(> [data-slot="sidebar.footer.action"]){flex-direction:column;align-items
       const body = state.body
       if (!body || body.ok !== true) {
         const status = body?.status
-        const sub = status === 401 ? 'API key rejected ↗'
+        const ipBlocked = /Unauthorized IP address/i.test(String(body?.error || ''))
+        const sub = status === 401 ? (ipBlocked ? 'key IP-restricted ↗' : 'API key rejected ↗')
           : status === 403 ? 'key not allowed ↗'
             : status === 400 ? 'no API key ↗'
               : 'credit check failed'

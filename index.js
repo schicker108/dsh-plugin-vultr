@@ -157,15 +157,26 @@ export function apply(ctx) {
       } catch {
         body = null
       }
-      const apiError = typeof body?.error?.message === 'string' ? body.error.message : ''
+      // Vultr sends BOTH shapes: {"error":"Unauthorized IP address: …"} (plain
+      // string) and {"error":{"message":…}} (object). Read both, or the real
+      // sentence falls back to the generic default and hides the cause.
+      const errorField = body?.error
+      const apiError = typeof errorField === 'string'
+        ? errorField
+        : typeof errorField?.message === 'string' ? errorField.message : ''
       if (res.status === 401 || res.status === 403) {
+        // Vultr refuses a key bound to other IPs with its own sentence — say
+        // what to do about THAT, not "get a new key" (the key is fine).
+        const ipBlocked = /Unauthorized IP address/i.test(apiError)
         return {
           ok: false,
           status: res.status,
           error: apiError || (res.status === 401 ? 'Invalid API token.' : 'Forbidden'),
-          hint: res.status === 401
-            ? 'Vultr rejected VULTR_API_KEY — issue a fresh API key in the Vultr console (Settings → API) and replace the credential.'
-            : 'This API key is not allowed to read the account.',
+          hint: ipBlocked
+            ? 'This key has an IP restriction and your current public IP is not on it. In the Vultr console (user menu → API) edit the key to allow this IP or drop the restriction, or store a fresh unrestricted key as VULTR_ACCOUNT_API_KEY.'
+            : res.status === 401
+              ? 'Vultr rejected VULTR_API_KEY — issue a fresh API key in the Vultr console (Settings → API) and replace the credential.'
+              : 'This API key is not allowed to read the account.',
         }
       }
       if (!res.ok) {
