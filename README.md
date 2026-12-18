@@ -219,7 +219,12 @@ scans that topic every ~2 hours and merges new repos into its index
 automatically (no application needed), after which the plugin appears as an
 installable card in **Settings** of every DSH with
 *dsh-plugin-marketplace* installed. **Listed since 2026-12-18**: present in the
-marketplace's live `registry.json` (verified). The separate, curated
+marketplace's live `registry.json` and shown as an installable card (verified
+in a running DSH's Settings):
+
+![dsh-plugin-vultr card in the DSH Plugin Marketplace](docs/marketplace-card.png)
+
+The separate, curated
 [DSH.SO index](https://cdn.dsh.so/market/index.json) ("Install-Verified &
 Security-Audited") is submission-based and does not list it.
 
