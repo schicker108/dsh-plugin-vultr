@@ -75,6 +75,26 @@ Needed only for the Remaining-Credit box (`VULTR_ACCOUNT_API_KEY`):
 > The console **conceals the key after this step — you cannot view it again**;
 > store it right away.
 
+### 3. IP restriction on the account key (why the box can go red later)
+
+Vultr personal keys carry an **Access Control List** (*user menu → API* → key
+row → **Access Control List**): `Any IPv4` / `Any IPv6` toggles plus per-subnet
+entries. With a **single-IP** entry and a **dynamic** ISP address, the key stops
+being accepted the day your IP changes — Vultr answers
+`401 Unauthorized IP address: <your-ip>` and the box shows
+**"key IP-restricted ↗"** (measured incident 2026-12-18: allowlist held
+`62.87.103.190/32`, the ISP rotated the line to `62.87.103.147` → refused).
+
+Fix once, pick your exposure:
+
+| ACL choice | Effect |
+|---|---|
+| **`62.87.103.0/24`** (recommended) — add your ISP's subnet: **Add IP to Allowlist → `x.x.x.0/24`** | Survives rotation *within* that pool; key stays meaningfully restricted (≈250 of 4B addresses). Widen to `/16` if your ISP hands out a broader range. |
+| **`Any IPv4` (`0.0.0.0/0`)** — the powered-off toggle | Never breaks for any IP again — but the key becomes valid **from anywhere on earth**. Vultr personal keys are full account scope (they can create/delete billable resources), so treat this as accepting "the key = the account" if it ever leaks. |
+
+After saving: the box turns green **by itself within ≤10 minutes** (or when
+the window regains focus) — no restart, no code change, no DSH-side edit.
+
 ### Where to paste them
 
 Paste the **Serverless key** into DSH: **Settings → Models → Vultr Cloud
@@ -96,19 +116,22 @@ Restart or wait a moment — the box picks the key up automatically.
 The two Vultr key kinds are **not interchangeable** — walk-throughs for getting
 both are above (§ *Where to get the keys*):
 
-| Key | `api.vultr.com/v2/account` (billing) | `api.vultrinference.com` chat & usage |
+| Key | `api.vultr.com/v2/*` (billing, subscription & usage) | `api.vultrinference.com` chat |
 |---|---|---|
 | account key → `VULTR_ACCOUNT_API_KEY` | **200** ✓ | 401 ✗ |
 | Serverless subscription key → `VULTR_API_KEY` | 401 ✗ | **200** ✓ |
 
-So: the **Serverless key** powers the model provider and the usage line; the
-**account key** (Vultr console → *Settings → API keys*) powers the credit box.
+So: the **Serverless key powers the chat models — only** (measured 2026-12-18:
+it is refused on *every* `/v2/*` endpoint, list included); the **account key**
+powers the credit box **and** the usage line, which the route reads with the
+account key (`VULTR_ACCOUNT_API_KEY` preferred, `VULTR_API_KEY` as fallback —
+both succeed on `/v2/*` only for the account key).
 Store them in `~/.dsh/.credentials.yaml` under `refs:` (or the environment):
 
 ```yaml
 refs:
-  VULTR_API_KEY: WRA6…            # Serverless Inference key (models + usage)
-  VULTR_ACCOUNT_API_KEY: GQVU…    # account key (credit balance only)
+  VULTR_API_KEY: WRA6…            # Serverless Inference key (chat models only)
+  VULTR_ACCOUNT_API_KEY: GQVU…    # account key (credit box + usage line)
 ```
 
 The box prefers `VULTR_ACCOUNT_API_KEY`, then `VULTR_API_KEY`.
@@ -152,7 +175,7 @@ the exact sub-cent figure and the ceiling.
 | balance > 0 (owed) | red amount · "payment due ↗" |
 | no credit / no charges | amber `$0.00` · "no credit balance ↗" |
 | account key missing/rejected | red `—` · "API key rejected ↗" (models still work) |
-| key IP-restricted | red `—` · "key IP-restricted ↗"; tooltip shows Vultr's own `Unauthorized IP address: …` sentence and how to fix it (Vultr console → user menu → API: allow the IP or drop the restriction) |
+| key IP-restricted | red `—` · "key IP-restricted ↗"; tooltip shows Vultr's own `Unauthorized IP address: …` sentence — fix in the Vultr console's **Access Control List** (§ *IP restriction on the account key*): add your ISP's `/24`, or `Any IPv4` for never-break-again |
 | no key at all | amber `—` · "no API key ↗", names the credential |
 | unreachable | muted `—` · "unavailable" |
 
@@ -195,7 +218,10 @@ git+https://github.com/schicker108/dsh-plugin-vultr.git
 scans that topic every ~2 hours and merges new repos into its index
 automatically (no application needed), after which the plugin appears as an
 installable card in **Settings** of every DSH with
-*dsh-plugin-marketplace* installed.
+*dsh-plugin-marketplace* installed. **Listed since 2026-12-18**: present in the
+marketplace's live `registry.json` (verified). The separate, curated
+[DSH.SO index](https://cdn.dsh.so/market/index.json) ("Install-Verified &
+Security-Audited") is submission-based and does not list it.
 
 **Local development link**: `install_bundle` with the spec
 `link:D:/DeepseekHarness/_plugins/vultr-credits` (this checkout). The profile
